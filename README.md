@@ -94,6 +94,16 @@ const done = await completeEmbeddedSignup(
 
 This trades the code for the business token, checks the number is on the account the person picked, reads it, subscribes your app to its webhooks, and registers it on Cloud API when Meta has not. A number that stays on the WhatsApp Business app is never registered.
 
+To refuse a number before your app is subscribed to it (the customer's plan is full, the number belongs to another account), pass `beforeSubscribe`. It gets the same object the call returns. Throw to stop: your error comes back unchanged, and nothing is subscribed or registered.
+
+```ts
+await completeEmbeddedSignup(app, signup, {
+  beforeSubscribe: async ({ number }) => {
+    if (await planIsFull()) throw new PlanFullError(number.displayPhoneNumber);
+  },
+});
+```
+
 Store `done.accessToken`: it is the token that sends for this number. On failure it throws `EmbeddedSignupError` with a `step` (`exchange`, `number`, `subscribe`, `register`) and a `reason` (`meta_error`, `number_not_on_waba`, `waba_has_no_number`, `waba_has_several_numbers`), so you can write your own message for each. Every step is safe to repeat.
 
 The registration PIN comes from `registrationPinFor(appSecret, phoneNumberId)`: the same number always gets the same 6 digits, so nothing needs storing. If you change the app secret, every PIN changes, and the business has to reset two-step verification in WhatsApp Manager.

@@ -27,6 +27,7 @@ export {
   EmbeddedSignupError,
   completeEmbeddedSignup,
   registrationPinFor,
+  type CompleteEmbeddedSignupOptions,
   type CompletedEmbeddedSignup,
   type EmbeddedSignupFailure,
   type EmbeddedSignupStep,

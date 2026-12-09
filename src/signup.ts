@@ -80,6 +80,16 @@ export interface CompletedEmbeddedSignup {
   platform: MetaNumberPlatform;
 }
 
+export interface CompleteEmbeddedSignupOptions {
+  /**
+   * Runs once the number is read and before the app is subscribed to the WABA,
+   * so you can refuse it (the customer's plan is full, the number belongs to
+   * another account) without leaving the app subscribed. Throw to stop: the
+   * error passes through unchanged and nothing is subscribed or registered.
+   */
+  beforeSubscribe?: (signup: CompletedEmbeddedSignup) => void | Promise<void>;
+}
+
 /** Trade the 5-minute code for the business token. Server to server, signed with the app's secret. */
 async function exchangeCode(app: MetaAppCredentials, code: string): Promise<string> {
   const url = new URL(
@@ -120,10 +130,12 @@ async function pickNumber(
  * not yet on Cloud API is registered with {@link registrationPinFor}.
  *
  * Throws {@link EmbeddedSignupError}; map its `step` and `reason` to your own copy.
+ * An error thrown by `options.beforeSubscribe` passes through as it is.
  */
 export async function completeEmbeddedSignup(
   app: MetaAppCredentials,
   input: EmbeddedSignupResult,
+  options: CompleteEmbeddedSignupOptions = {},
 ): Promise<CompletedEmbeddedSignup> {
   const { wabaId } = input;
   const accessToken = await exchangeCode(app, input.code).catch((error: unknown) => {
@@ -146,6 +158,9 @@ export async function completeEmbeddedSignup(
       throw new EmbeddedSignupError("number", "meta_error", error);
     });
 
+  const signup: CompletedEmbeddedSignup = { accessToken, wabaId, phoneNumberId, number, platform };
+  await options.beforeSubscribe?.(signup);
+
   await meta.subscribeAppToWaba(wabaId).catch((error: unknown) => {
     throw new EmbeddedSignupError("subscribe", "meta_error", error);
   });
@@ -157,5 +172,5 @@ export async function completeEmbeddedSignup(
     });
   }
 
-  return { accessToken, wabaId, phoneNumberId, number, platform };
+  return signup;
 }

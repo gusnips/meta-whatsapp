@@ -114,6 +114,30 @@ describe("completeEmbeddedSignup", () => {
     expect(requests()).toContain("POST /waba-1/subscribed_apps");
   });
 
+  it("lets beforeSubscribe refuse the number before anything is subscribed", async () => {
+    const { requests } = stubGraph(graphFor({ platform_type: "NOT_APPLICABLE" }));
+    const full = new Error("plan full");
+    const seen: string[] = [];
+
+    const failure = completeEmbeddedSignup(APP, SIGNUP, {
+      beforeSubscribe: (signup) => {
+        seen.push(`${signup.phoneNumberId} ${signup.number.displayPhoneNumber}`);
+        throw full;
+      },
+    });
+
+    await expect(failure).rejects.toBe(full);
+    expect(seen).toEqual(["106540352242922 +1 650-555-1234"]);
+    expect(requests()).not.toContain("POST /waba-1/subscribed_apps");
+    expect(requests()).not.toContain("POST /106540352242922/register");
+  });
+
+  it("subscribes after beforeSubscribe resolves", async () => {
+    const { requests } = stubGraph(graphFor({ platform_type: "CLOUD_API" }));
+    await completeEmbeddedSignup(APP, SIGNUP, { beforeSubscribe: async () => {} });
+    expect(requests()).toContain("POST /waba-1/subscribed_apps");
+  });
+
   it("takes the only number of the WABA when the browser named none", async () => {
     stubGraph(graphFor({ platform_type: "CLOUD_API" }));
     const result = await completeEmbeddedSignup(APP, { code: "code-1", wabaId: "waba-1" });

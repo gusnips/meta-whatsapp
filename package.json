@@ -1,6 +1,6 @@
 {
   "name": "meta-whatsapp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A typed client for Meta's WhatsApp Cloud API: send messages, read webhooks, manage numbers and templates, and run Embedded Signup. fetch and Web Crypto only, no dependencies.",
   "type": "module",
   "license": "MIT",
