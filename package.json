@@ -1,0 +1,73 @@
+{
+  "name": "meta-whatsapp",
+  "version": "0.1.0",
+  "description": "A typed client for Meta's WhatsApp Cloud API: send messages, read webhooks, manage numbers and templates, and run Embedded Signup. fetch and Web Crypto only, no dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Gustavo Salomé",
+  "homepage": "https://github.com/gusnips/meta-whatsapp#readme",
+  "bugs": {
+    "url": "https://github.com/gusnips/meta-whatsapp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gusnips/meta-whatsapp.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./embedded-signup": {
+      "types": "./dist/embedded-signup.d.ts",
+      "default": "./dist/embedded-signup.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "bun@1.4.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "whatsapp",
+    "whatsapp-cloud-api",
+    "meta",
+    "graph-api",
+    "webhook",
+    "embedded-signup",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint src",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build",
+    "prepublishOnly": "bun run check",
+    "release:patch": "bun pm version patch && bun publish",
+    "release:minor": "bun pm version minor && bun publish",
+    "release:major": "bun pm version major && bun publish"
+  },
+  "devDependencies": {
+    "@gusnips/oxlint": "^0.2.2",
+    "@types/node": "^24.12.0",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.2"
+  }
+}
