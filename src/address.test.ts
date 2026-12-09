@@ -49,6 +49,25 @@ describe("metaDestination", () => {
     expect(metaDestination({ phoneNumber: "abc" })).toBeNull();
     expect(metaDestination({ remoteJid: "@lid" })).toBeNull();
   });
+
+  it.each([
+    "5541999998888@s.whatsapp.net",
+    "5541999998888:12@s.whatsapp.net",
+    "5541999998888@c.us",
+    "5541999998888",
+  ])("reads the phone of %s", (remoteJid) => {
+    expect(metaDestination({ remoteJid })).toMatchObject({ kind: "phone", to: "5541999998888" });
+  });
+
+  it.each([
+    "123456789012345@lid",
+    "120363025246125486@g.us",
+    "status@broadcast",
+    "ig:17841400000000",
+    "123@newsletter",
+  ])("never turns %s into a phone number", (remoteJid) => {
+    expect(metaDestination({ remoteJid })).toBeNull();
+  });
 });
 
 describe("metaAddressing", () => {

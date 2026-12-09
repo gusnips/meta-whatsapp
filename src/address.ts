@@ -38,9 +38,19 @@ export type MetaDestination =
   | { kind: "phone"; to: string; jid: string }
   | { kind: "bsuid"; recipient: string; jid: string };
 
-/** The phone part of a JID: drops `@server` and a `:device` suffix. */
+/** Servers a phone JID is filed under. A LID, a group or a broadcast list is not a phone. */
+const PHONE_JID_SERVERS = new Set(["s.whatsapp.net", "c.us"]);
+
+/**
+ * The phone part of a JID: drops `@server` and a `:device` suffix. Empty for
+ * anything that is not a phone (`123@lid`, a group, `ig:<id>`), because its
+ * digits would send to whoever owns that number.
+ */
 function phoneOfJid(jid: string): string {
-  return jid.split("@")[0]?.split(":")[0] ?? "";
+  const at = jid.indexOf("@");
+  if (at !== -1 && !PHONE_JID_SERVERS.has(jid.slice(at + 1))) return "";
+  const user = (at === -1 ? jid : jid.slice(0, at)).split(":")[0] ?? "";
+  return /^\+?\d+$/.test(user) ? user : "";
 }
 
 /**
