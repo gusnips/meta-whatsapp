@@ -139,6 +139,15 @@ export interface EmbeddedSignupResult {
 
 export type MetaInboundMediaType = "image" | "video" | "audio" | "document" | "sticker";
 
+/** A shared location (type `location`). `name` and `address` come only when the
+ * customer picked a place, not a bare pin. */
+export interface MetaLocation {
+  latitude: number;
+  longitude: number;
+  name: string | null;
+  address: string | null;
+}
+
 /**
  * One message of a chat with a customer. Two webhooks produce it: `messages`
  * (the customer wrote) and `smb_message_echoes` (the business wrote from the
@@ -168,13 +177,15 @@ export interface NormalizedMetaMessage {
   /** Meta's `errors[0].code`. 131060 on a number that stays on the WhatsApp
    * Business app: a first message Meta could not hand to the API, only to the phone. */
   errorCode: number | null;
-  type: "text" | "button" | "contacts" | MetaInboundMediaType | "unsupported";
+  type: "text" | "button" | "contacts" | "location" | MetaInboundMediaType | "unsupported";
   /** Body text (text) or the button reply title (button/interactive). */
   text: string | null;
   /** Contact cards (type contacts): first entry's formatted name. */
   contactName: string | null;
   /** Contact cards: first entry's phone numbers (`phone`, falling back to `wa_id`). */
   contactPhones: string[];
+  /** Location messages: the point, plus the place's name and address when sent. */
+  location: MetaLocation | null;
   /** Button payload id, for button/interactive replies. */
   buttonPayload: string | null;
   /** Media messages: the Meta media id (download via getMediaUrl + downloadMedia). */

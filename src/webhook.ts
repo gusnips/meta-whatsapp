@@ -145,6 +145,7 @@ function parseMessage(
     filename: null,
     contactName: null,
     contactPhones: [],
+    location: null,
   };
 
   if (type === "text") {
@@ -196,6 +197,23 @@ function parseMessage(
     }
     if (phones.length === 0) return { ...base, type: "unsupported" };
     return { ...base, type: "contacts", contactName: name, contactPhones: phones };
+  }
+
+  if (type === "location") {
+    const location = isRecord(raw.location) ? raw.location : {};
+    const latitude = asNumber(location.latitude);
+    const longitude = asNumber(location.longitude);
+    if (latitude === null || longitude === null) return { ...base, type: "unsupported" };
+    return {
+      ...base,
+      type: "location",
+      location: {
+        latitude,
+        longitude,
+        name: asString(location.name),
+        address: asString(location.address),
+      },
+    };
   }
 
   if (isMediaType(type)) {

@@ -142,6 +142,77 @@ describe("parseMetaCloudWebhook", () => {
     });
   });
 
+  describe("location messages", () => {
+    function webhookWithLocation(location: unknown) {
+      return {
+        object: "whatsapp_business_account",
+        entry: [
+          {
+            id: "waba-1",
+            changes: [
+              {
+                field: "messages",
+                value: {
+                  metadata: { phone_number_id: "phone-number-id-1" },
+                  messages: [
+                    {
+                      from: "5541888888888",
+                      id: "wamid.location1",
+                      timestamp: "1783146838",
+                      type: "location",
+                      location,
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      };
+    }
+
+    it("keeps a place's point, name and address", () => {
+      const parsed = parseMetaCloudWebhook(
+        webhookWithLocation({
+          latitude: -25.4284,
+          longitude: -49.2733,
+          name: "Praça Tiradentes",
+          address: "Centro, Curitiba - PR",
+        }),
+      );
+
+      expect(parsed.messages[0]).toMatchObject({
+        type: "location",
+        location: {
+          latitude: -25.4284,
+          longitude: -49.2733,
+          name: "Praça Tiradentes",
+          address: "Centro, Curitiba - PR",
+        },
+      });
+    });
+
+    it("keeps a bare pin without name or address", () => {
+      const parsed = parseMetaCloudWebhook(
+        webhookWithLocation({ latitude: -25.4284, longitude: -49.2733 }),
+      );
+
+      expect(parsed.messages[0]?.location).toEqual({
+        latitude: -25.4284,
+        longitude: -49.2733,
+        name: null,
+        address: null,
+      });
+    });
+
+    it("marks a location without coordinates as unsupported", () => {
+      const parsed = parseMetaCloudWebhook(webhookWithLocation({ name: "Sem ponto" }));
+
+      expect(parsed.messages[0]?.type).toBe("unsupported");
+      expect(parsed.messages[0]?.location).toBeNull();
+    });
+  });
+
   describe("bsuid messages (phone-hidden username users)", () => {
     /** Like webhookWithMessage, but `from` is NOT defaulted (phone-hidden
      * senders omit it), and the contacts block is settable. */
