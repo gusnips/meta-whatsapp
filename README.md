@@ -15,7 +15,7 @@ const { messages } = parseMetaCloudWebhook(requestBody);
 // [{ from: "16505551234", type: "text", text: "Hi", messageId: "wamid.…", … }]
 ```
 
-A message's `type` is `text`, `button` (a reply to a template or interactive button), `contacts`, `location`, a media type (`image`, `video`, `audio`, `document`, `sticker`) or `unsupported`. A location carries `latitude` and `longitude`, plus `name` and `address` when the customer picked a place.
+A message's `type` is `text`, `button` (a reply to a template or interactive button), `contacts`, `location`, a media type (`image`, `video`, `audio`, `document`, `sticker`) or `unsupported`. `metaType` keeps Meta's own type, so you can tell a `reaction` or a `system` notice (the customer changed number) from a message the customer wrote. A location carries `latitude` and `longitude`, plus `name` and `address` when the customer picked a place.
 
 It never throws. A malformed entry is skipped, and a dropped message logs a warning. The result also holds `statuses`, `messageEchoes` (what the business sent from the WhatsApp Business app on its phone), `historyChunks`, `contactSyncs`, `templateStatusUpdates`, `qualityUpdates`, `nameUpdates`, `accountUpdates` and `businessCapabilityUpdates`.
 

@@ -137,6 +137,7 @@ function parseMessage(
     timestamp: toMillis(raw.timestamp),
     errorCode: firstError ? asNumber(firstError.code) : null,
     type: "unsupported",
+    metaType: type,
     text: null,
     buttonPayload: null,
     mediaId: null,

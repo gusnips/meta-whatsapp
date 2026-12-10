@@ -178,6 +178,10 @@ export interface NormalizedMetaMessage {
    * Business app: a first message Meta could not hand to the API, only to the phone. */
   errorCode: number | null;
   type: "text" | "button" | "contacts" | "location" | MetaInboundMediaType | "unsupported";
+  /** Meta's own `type`, as sent (`text`, `reaction`, `system`, `request_welcome`, …).
+   * Tells apart the messages `type` folds into "unsupported": a reaction or a
+   * "customer changed number" notice is not the customer writing to you. */
+  metaType: string;
   /** Body text (text) or the button reply title (button/interactive). */
   text: string | null;
   /** Contact cards (type contacts): first entry's formatted name. */

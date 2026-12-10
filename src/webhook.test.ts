@@ -676,6 +676,21 @@ describe("parseMetaCloudWebhook", () => {
         profileName: "Ana",
       });
     });
+
+    it.each(["reaction", "system", "request_welcome"])(
+      "keeps Meta's own type of a %s message it can't normalize",
+      (metaType) => {
+        const parsed = parseMetaCloudWebhook(
+          webhook("messages", {
+            messages: [
+              { from: "16505551234", id: "wamid.t1", timestamp: "1739321024", type: metaType },
+            ],
+          }),
+        );
+
+        expect(parsed.messages[0]).toMatchObject({ type: "unsupported", metaType });
+      },
+    );
   });
 
   describe("isMetaAccountBanEvent", () => {
