@@ -228,6 +228,9 @@ export interface NormalizedMetaStatus {
 
 export interface NormalizedMetaTemplateStatusUpdate {
   wabaId: string;
+  /** When Meta sent the event (the entry's `time`, epoch ms), null when it sent none.
+   * A redelivery repeats it, so it tells a resend from a new event of the same kind. */
+  sentAt: number | null;
   event: string;
   templateId: string | null;
   templateName: string | null;
@@ -238,6 +241,9 @@ export interface NormalizedMetaTemplateStatusUpdate {
 /** `phone_number_quality_update`. Meta keys it by display phone number. */
 export interface NormalizedMetaQualityUpdate {
   wabaId: string;
+  /** When Meta sent the event (the entry's `time`, epoch ms), null when it sent none.
+   * A redelivery repeats it, so it tells a resend from a new event of the same kind. */
+  sentAt: number | null;
   displayPhoneNumber: string | null;
   event: string;
   /** New messaging-limit tier, when the event carries one. */
@@ -246,6 +252,9 @@ export interface NormalizedMetaQualityUpdate {
 
 export interface NormalizedMetaNameUpdate {
   wabaId: string;
+  /** When Meta sent the event (the entry's `time`, epoch ms), null when it sent none.
+   * A redelivery repeats it, so it tells a resend from a new event of the same kind. */
+  sentAt: number | null;
   displayPhoneNumber: string | null;
   decision: string;
   requestedName: string | null;
@@ -256,6 +265,9 @@ export interface NormalizedMetaAccountUpdate {
   /** The WABA the event is about: `waba_info.waba_id` when Meta sends it (the
    * entry id is then the partner's business, not the WABA), else the entry id. */
   wabaId: string;
+  /** When Meta sent the event (the entry's `time`, epoch ms), null when it sent none.
+   * A redelivery repeats it, so it tells a resend from a new event of the same kind. */
+  sentAt: number | null;
   event: string;
   displayPhoneNumber: string | null;
   banState: string | null;

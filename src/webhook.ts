@@ -320,6 +320,9 @@ export function parseMetaCloudWebhook(body: unknown): ParsedMetaCloudWebhook {
     if (!isRecord(entry)) continue;
     const wabaId = asString(entry.id);
     if (!wabaId || !Array.isArray(entry.changes)) continue;
+    // When Meta sent the entry. A redelivery repeats it; a new event of the same kind does not.
+    const entryTime = asNumber(entry.time);
+    const sentAt = entryTime === null ? null : entryTime * 1000;
 
     for (const change of entry.changes) {
       if (!isRecord(change)) continue;
@@ -401,6 +404,7 @@ export function parseMetaCloudWebhook(body: unknown): ParsedMetaCloudWebhook {
           if (!event) break;
           result.templateStatusUpdates.push({
             wabaId,
+            sentAt,
             event,
             templateId:
               asString(value.message_template_id) ??
@@ -419,6 +423,7 @@ export function parseMetaCloudWebhook(body: unknown): ParsedMetaCloudWebhook {
           if (!event) break;
           result.qualityUpdates.push({
             wabaId,
+            sentAt,
             displayPhoneNumber: asString(value.display_phone_number),
             event,
             currentLimit: asString(value.current_limit),
@@ -431,6 +436,7 @@ export function parseMetaCloudWebhook(body: unknown): ParsedMetaCloudWebhook {
           if (!decision) break;
           result.nameUpdates.push({
             wabaId,
+            sentAt,
             displayPhoneNumber: asString(value.display_phone_number),
             decision,
             requestedName: asString(value.requested_verified_name),
@@ -450,6 +456,7 @@ export function parseMetaCloudWebhook(body: unknown): ParsedMetaCloudWebhook {
           result.accountUpdates.push({
             wabaId: (wabaInfo ? asString(wabaInfo.waba_id) : null) ?? wabaId,
             event,
+            sentAt,
             displayPhoneNumber: asString(value.display_phone_number),
             banState: banInfo ? asString(banInfo.waba_ban_state) : null,
             disconnectionReason: disconnection ? asString(disconnection.reason) : null,

@@ -19,6 +19,8 @@ A message's `type` is `text`, `button` (a reply to a template or interactive but
 
 It never throws. A malformed entry is skipped, and a dropped message logs a warning. The result also holds `statuses`, `messageEchoes` (what the business sent from the WhatsApp Business app on its phone), `historyChunks`, `contactSyncs`, `templateStatusUpdates`, `qualityUpdates`, `nameUpdates`, `accountUpdates` and `businessCapabilityUpdates`.
 
+Meta resends a webhook it didn't get a 200 for. The account, quality, name and template events carry `sentAt`, the time Meta sent them, and a resend repeats it. So `sentAt` plus the event tells a resend from a new event of the same kind.
+
 Checking the `X-Hub-Signature-256` header and answering Meta's GET handshake are up to your server.
 
 ## Send a message

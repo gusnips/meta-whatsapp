@@ -646,12 +646,27 @@ describe("parseMetaCloudWebhook", () => {
       expect(parsed.accountUpdates).toEqual([
         {
           wabaId: "102290129340398",
+          sentAt: 1739212624000,
           event: "PARTNER_REMOVED",
           displayPhoneNumber: null,
           banState: null,
           disconnectionReason: "PRIMARY_INACTIVITY",
         },
       ]);
+    });
+
+    it("keeps no send time when Meta sent none", () => {
+      const parsed = parseMetaCloudWebhook({
+        object: "whatsapp_business_account",
+        entry: [
+          {
+            id: "waba-1",
+            changes: [{ field: "account_update", value: { event: "PARTNER_REMOVED" } }],
+          },
+        ],
+      });
+
+      expect(parsed.accountUpdates[0]?.sentAt).toBeNull();
     });
 
     it("keeps the error code of a message Meta handed only to the phone", () => {
@@ -696,6 +711,7 @@ describe("parseMetaCloudWebhook", () => {
   describe("isMetaAccountBanEvent", () => {
     const update = (event: string, banState: string | null = null) => ({
       wabaId: "waba-1",
+      sentAt: null,
       event,
       displayPhoneNumber: null,
       banState,
